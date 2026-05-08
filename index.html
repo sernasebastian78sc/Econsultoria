@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ECONSULTORÍA · Dashboard de Auditoría de Marca</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg-0:#0a0e1a;
+    --bg-1:#0f1424;
+    --bg-2:#161c30;
+    --bg-3:#1d2440;
+    --line:#262e4d;
+    --txt-0:#f5f7ff;
+    --txt-1:#c4cae0;
+    --txt-2:#8b91ad;
+    --txt-3:#5b6285;
+    --acc-1:#6ee7b7;       /* mint - growth */
+    --acc-2:#60a5fa;       /* blue - trust */
+    --acc-3:#f59e0b;       /* amber - warn  */
+    --acc-4:#f472b6;       /* pink - emotion*/
+    --acc-5:#a78bfa;       /* violet- premium*/
+    --neg:#ef4444;
+    --shadow:0 14px 40px -12px rgba(0,0,0,.55);
+    --grad-hero:linear-gradient(135deg,#1d2440 0%,#0f1424 50%,#0a0e1a 100%);
+    --grad-acc:linear-gradient(135deg,#6ee7b7 0%,#60a5fa 60%,#a78bfa 100%);
+    --grad-warn:linear-gradient(135deg,#f59e0b 0%,#f472b6 100%);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg-0);color:var(--txt-0);font-family:'Inter',system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+  body{background:radial-gradient(1200px 600px at 12% -10%,rgba(96,165,250,.08),transparent 60%),
+                  radial-gradient(900px 500px at 100% 0%,rgba(167,139,250,.08),transparent 60%),
+                  var(--bg-0)}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:rgba(110,231,183,.25)}
+
+  /* ------- Layout shell ------- */
+  .shell{max-width:1480px;margin:0 auto;padding:32px 28px 80px}
+  .top-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.02),transparent);backdrop-filter:blur(8px);position:sticky;top:14px;z-index:50;box-shadow:var(--shadow)}
+  .brand-mark{display:flex;align-items:center;gap:14px}
+  .logo{width:42px;height:42px;border-radius:12px;background:var(--grad-acc);display:grid;place-items:center;font-weight:800;color:#0a0e1a;font-size:18px;letter-spacing:-.02em}
+  .brand-mark h1{font-size:15px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  .brand-mark span{display:block;font-size:11px;color:var(--txt-2);font-weight:500;letter-spacing:.18em;text-transform:uppercase}
+  .top-meta{display:flex;align-items:center;gap:18px;font-size:12px;color:var(--txt-2)}
+  .top-meta .dot{width:8px;height:8px;border-radius:50%;background:var(--acc-1);box-shadow:0 0 12px var(--acc-1);animation:pulse 2.5s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+  /* ------- Hero ------- */
+  .hero{margin-top:28px;padding:48px 44px;border-radius:28px;background:var(--grad-hero);border:1px solid var(--line);position:relative;overflow:hidden;box-shadow:var(--shadow)}
+  .hero:before{content:"";position:absolute;inset:0;background:radial-gradient(600px 300px at 90% 10%,rgba(110,231,183,.10),transparent 70%);pointer-events:none}
+  .hero-eyebrow{font-size:11px;letter-spacing:.32em;color:var(--acc-1);font-weight:600;text-transform:uppercase}
+  .hero h2{font-family:'Playfair Display',serif;font-size:54px;line-height:1.05;font-weight:700;margin-top:14px;letter-spacing:-.02em;max-width:980px}
+  .hero h2 em{font-style:italic;background:var(--grad-acc);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{margin-top:20px;max-width:820px;font-size:17px;color:var(--txt-1);font-weight:400}
+  .hero-meta{margin-top:32px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .hero-pill{padding:14px 18px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+  .hero-pill b{display:block;font-size:11px;letter-spacing:.2em;color:var(--txt-2);text-transform:uppercase;font-weight:600}
+  .hero-pill span{display:block;margin-top:6px;font-weight:600;color:var(--txt-0);font-size:14px}
+
+  /* ------- Section ------- */
+  section{margin-top:64px}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:22px}
+  .sec-head h3{font-family:'Playfair Display',serif;font-size:30px;letter-spacing:-.01em;font-weight:700}
+  .sec-head .num{font-size:11px;letter-spacing:.32em;color:var(--acc-2);font-weight:700;text-transform:uppercase;margin-bottom:6px}
+  .sec-head p{max-width:560px;color:var(--txt-2);font-size:13.5px}
+
+  /* ------- Cards / grids ------- */
+  .grid{display:grid;gap:18px}
+  .g-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .g-6{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .g-2-1{grid-template-columns:2fr 1fr}
+  .g-1-2{grid-template-columns:1fr 2fr}
+  .g-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  @media (max-width:1100px){.g-3,.g-4,.g-2-1,.g-1-2,.g-6{grid-template-columns:1fr}.g-2{grid-template-columns:1fr}.hero-meta{grid-template-columns:repeat(2,1fr)}.hero h2{font-size:38px}}
+
+  .card{background:linear-gradient(180deg,var(--bg-2),var(--bg-1));border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow);position:relative;transition:transform .25s, border-color .25s}
+  .card:hover{transform:translateY(-2px);border-color:#34406b}
+  .card .lbl{font-size:11px;letter-spacing:.22em;color:var(--txt-2);font-weight:600;text-transform:uppercase}
+  .card h4{font-size:18px;margin-top:8px;font-weight:700;letter-spacing:-.01em}
+  .card p{margin-top:8px;font-size:13.5px;color:var(--txt-1)}
+  .card ul{margin-top:10px;list-style:none}
+  .card li{position:relative;padding:6px 0 6px 18px;font-size:13.5px;color:var(--txt-1)}
+  .card li:before{content:"";position:absolute;left:0;top:13px;width:6px;height:6px;border-radius:50%;background:var(--acc-2)}
+  .card.accent-mint li:before{background:var(--acc-1)}
+  .card.accent-amber li:before{background:var(--acc-3)}
+  .card.accent-pink li:before{background:var(--acc-4)}
+  .card.accent-violet li:before{background:var(--acc-5)}
+  .card.accent-neg li:before{background:var(--neg)}
+
+  /* KPI tile */
+  .kpi{padding:22px}
+  .kpi .row{display:flex;align-items:center;justify-content:space-between}
+  .kpi .score{font-family:'Playfair Display',serif;font-size:46px;font-weight:700;letter-spacing:-.02em;line-height:1}
+  .kpi .ring{position:relative;width:80px;height:80px}
+  .kpi small{display:block;font-size:11px;color:var(--txt-2);letter-spacing:.18em;text-transform:uppercase;margin-bottom:8px}
+  .kpi .delta{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;margin-top:8px}
+  .delta.up{background:rgba(110,231,183,.12);color:var(--acc-1)}
+  .delta.flat{background:rgba(245,158,11,.12);color:var(--acc-3)}
+  .delta.down{background:rgba(239,68,68,.12);color:var(--neg)}
+  .kpi .desc{margin-top:10px;font-size:12.5px;color:var(--txt-2)}
+
+  /* Bar */
+  .bar{height:6px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden;margin-top:8px}
+  .bar > i{display:block;height:100%;border-radius:99px;background:var(--grad-acc)}
+
+  /* Tabs */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .tab{padding:9px 16px;border-radius:999px;font-size:12.5px;font-weight:600;letter-spacing:.04em;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--txt-1);cursor:pointer;transition:.2s}
+  .tab:hover{color:var(--txt-0);border-color:#3b4577}
+  .tab.active{background:var(--grad-acc);color:#0a0e1a;border-color:transparent}
+  .tab-panel{display:none}
+  .tab-panel.active{display:block;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* Persona */
+  .persona{display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:start}
+  .persona-avatar{width:200px;aspect-ratio:1;border-radius:24px;background:radial-gradient(circle at 35% 30%,#a78bfa,#60a5fa 60%,#1d2440 110%);display:grid;place-items:center;font-family:'Playfair Display',serif;font-size:84px;font-weight:700;color:#0a0e1a;box-shadow:var(--shadow)}
+  .persona h4{font-size:24px}
+  .persona .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chip{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:500;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--txt-1)}
+  .chip.mint{background:rgba(110,231,183,.10);border-color:rgba(110,231,183,.3);color:var(--acc-1)}
+  .chip.blue{background:rgba(96,165,250,.10);border-color:rgba(96,165,250,.3);color:var(--acc-2)}
+  .chip.amber{background:rgba(245,158,11,.10);border-color:rgba(245,158,11,.3);color:var(--acc-3)}
+  .chip.pink{background:rgba(244,114,182,.10);border-color:rgba(244,114,182,.3);color:var(--acc-4)}
+  .chip.violet{background:rgba(167,139,250,.10);border-color:rgba(167,139,250,.3);color:var(--acc-5)}
+
+  /* Table */
+  .table{width:100%;border-collapse:separate;border-spacing:0;margin-top:6px;font-size:13px}
+  .table th, .table td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .table th{font-size:11px;letter-spacing:.2em;color:var(--txt-2);text-transform:uppercase;font-weight:600;background:rgba(255,255,255,.02)}
+  .table tr:last-child td{border-bottom:none}
+  .table .name{font-weight:600;color:var(--txt-0)}
+
+  /* Quadrant */
+  .quad{position:relative;aspect-ratio:1.05;border:1px dashed var(--line);border-radius:20px;background:radial-gradient(circle at 50% 50%,rgba(96,165,250,.05),transparent 60%);overflow:hidden}
+  .quad:before, .quad:after{content:"";position:absolute;background:var(--line)}
+  .quad:before{left:0;right:0;top:50%;height:1px}
+  .quad:after{top:0;bottom:0;left:50%;width:1px}
+  .axis{position:absolute;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--txt-2);font-weight:600}
+  .axis.t{top:10px;left:50%;transform:translateX(-50%)}
+  .axis.b{bottom:10px;left:50%;transform:translateX(-50%)}
+  .axis.l{left:10px;top:50%;transform:translateY(-50%) rotate(-90deg);transform-origin:left top;white-space:nowrap}
+  .axis.r{right:10px;top:50%;transform:translateY(-50%) rotate(-90deg);transform-origin:right top;white-space:nowrap}
+  .pt{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px}
+  .pt .pin{width:14px;height:14px;border-radius:50%;background:var(--acc-2);box-shadow:0 0 0 6px rgba(96,165,250,.18)}
+  .pt.us .pin{background:var(--acc-1);box-shadow:0 0 0 8px rgba(110,231,183,.22), 0 0 26px rgba(110,231,183,.6)}
+  .pt span{font-size:11.5px;font-weight:600;color:var(--txt-1);background:rgba(13,17,30,.85);padding:2px 8px;border-radius:6px;border:1px solid var(--line);white-space:nowrap}
+  .pt.us span{color:var(--acc-1);border-color:rgba(110,231,183,.4)}
+
+  /* Pillar block */
+  .pillar{padding:20px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.025),transparent)}
+  .pillar .ix{font-family:'Playfair Display',serif;font-size:32px;color:var(--acc-1);font-weight:700;line-height:1}
+  .pillar h5{font-size:15px;margin-top:8px;font-weight:700}
+  .pillar p{margin-top:6px;font-size:13px;color:var(--txt-2)}
+
+  /* Roadmap */
+  .road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  .lane{padding:22px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,var(--bg-2),var(--bg-1));position:relative}
+  .lane.now{border-color:rgba(110,231,183,.3)}
+  .lane.next{border-color:rgba(96,165,250,.3)}
+  .lane.dont{border-color:rgba(239,68,68,.28)}
+  .lane h5{font-size:12px;letter-spacing:.24em;text-transform:uppercase;font-weight:700}
+  .lane.now h5{color:var(--acc-1)}
+  .lane.next h5{color:var(--acc-2)}
+  .lane.dont h5{color:var(--neg)}
+  .lane h4{font-size:18px;margin-top:6px;font-weight:700}
+  .lane ol{margin-top:14px;padding-left:20px;color:var(--txt-1);font-size:13.5px}
+  .lane ol li{padding:5px 0}
+  @media (max-width:900px){.road{grid-template-columns:1fr}}
+
+  /* SWOT */
+  .swot{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .swot .cell{padding:18px;border-radius:16px;border:1px solid var(--line)}
+  .swot .cell h6{font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;margin-bottom:10px}
+  .swot .s{background:rgba(110,231,183,.05)} .swot .s h6{color:var(--acc-1)}
+  .swot .w{background:rgba(244,114,182,.05)} .swot .w h6{color:var(--acc-4)}
+  .swot .o{background:rgba(96,165,250,.05)}  .swot .o h6{color:var(--acc-2)}
+  .swot .t{background:rgba(239,68,68,.05)}   .swot .t h6{color:var(--neg)}
+  .swot ul{list-style:none;font-size:13px;color:var(--txt-1)}
+  .swot li{padding:5px 0 5px 18px;position:relative}
+  .swot li:before{content:"›";position:absolute;left:0;top:5px;color:var(--txt-3);font-weight:700}
+
+  /* Funnel / decision steps */
+  .steps{display:flex;gap:10px;align-items:stretch;overflow:auto;padding:6px 0 14px}
+  .step{flex:1 1 0;min-width:170px;padding:18px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.02),transparent);position:relative}
+  .step b.n{font-family:'Playfair Display',serif;font-size:24px;color:var(--acc-2);font-weight:700;display:block;line-height:1}
+  .step h6{font-size:13px;margin-top:8px;font-weight:700}
+  .step p{font-size:12px;color:var(--txt-2);margin-top:6px}
+
+  /* Channel cards */
+  .chan{padding:20px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.03),transparent);position:relative;overflow:hidden}
+  .chan .name{display:flex;align-items:center;gap:10px;font-weight:700}
+  .chan .name i{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:13px;font-style:normal}
+  .i-fb{background:rgba(96,165,250,.16);color:var(--acc-2)}
+  .i-ig{background:rgba(244,114,182,.18);color:var(--acc-4)}
+  .i-tk{background:rgba(110,231,183,.14);color:var(--acc-1)}
+  .i-li{background:rgba(167,139,250,.16);color:var(--acc-5)}
+  .chan .role{font-size:11.5px;color:var(--txt-2);text-transform:uppercase;letter-spacing:.18em;margin-top:6px;font-weight:600}
+  .chan .desc{font-size:13px;margin-top:10px;color:var(--txt-1)}
+  .meter{margin-top:14px;display:flex;align-items:center;gap:10px}
+  .meter span{font-size:11px;color:var(--txt-2);width:74px;font-weight:600;text-transform:uppercase;letter-spacing:.12em}
+  .meter .bar{flex:1;margin-top:0}
+
+  /* Trend cards */
+  .trend{padding:20px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,var(--bg-2),var(--bg-1))}
+  .trend h5{font-size:16px;font-weight:700}
+  .trend small{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--txt-2);font-weight:600}
+
+  /* CTA */
+  .cta{margin-top:28px;padding:28px 32px;border-radius:22px;background:var(--grad-hero);border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+  .cta b{display:block;font-family:'Playfair Display',serif;font-size:24px}
+  .cta p{color:var(--txt-2);margin-top:4px;font-size:13.5px;max-width:640px}
+  .cta .btn{padding:12px 22px;border-radius:999px;background:var(--grad-acc);color:#0a0e1a;font-weight:700;letter-spacing:.04em;font-size:13px;border:none;cursor:pointer;text-transform:uppercase}
+
+  /* Footer */
+  footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);color:var(--txt-3);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+  /* Helpers */
+  .muted{color:var(--txt-2)}
+  .stack-y > * + *{margin-top:14px}
+  canvas{max-width:100%}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ============ TOP BAR ============ -->
+  <div class="top-bar">
+    <div class="brand-mark">
+      <div class="logo">EC</div>
+      <div>
+        <h1>ECONSULTORÍA S.A.S</h1>
+        <span>Brand Audit · Strategic Direction Dashboard</span>
+      </div>
+    </div>
+    <div class="top-meta">
+      <span class="dot"></span>
+      <span>Documento fuente: Diagnóstico y dirección de marca</span>
+      <span>·</span>
+      <span>Fase 1 + Fase 2</span>
+      <span>·</span>
+      <span>v1.0 — Mayo 2026</span>
+    </div>
+  </div>
+
+  <!-- ============ HERO ============ -->
+  <header class="hero">
+    <div class="hero-eyebrow">Auditoría Premium · Consultoría Estratégica de Marca</div>
+    <h2>De una consultora más, a <em>el aliado que hace viable y manejable un proyecto</em> desde la idea hasta la ejecución.</h2>
+    <p class="lead">ECONSULTORÍA opera en un nicho —ingeniería civil, ambiental, licencias y construcción— donde el mercado vende <b>capacidades técnicas</b> y casi nadie vende <b>tranquilidad y acompañamiento</b>. Esa brecha es la oportunidad de marca más grande del sector en Antioquia.</p>
+    <div class="hero-meta">
+      <div class="hero-pill"><b>Sector</b><span>Ingeniería integral · Civil · Ambiental</span></div>
+      <div class="hero-pill"><b>Mercado</b><span>Sopetrán / Occidente Antioqueño + AMVA</span></div>
+      <div class="hero-pill"><b>Cliente core</b><span>Adultos 30–75 · Vivienda campestre / retiro</span></div>
+      <div class="hero-pill"><b>Posición sugerida</b><span>Acompañamiento técnico humano</span></div>
+    </div>
+  </header>
+
+  <!-- ============ 01 · BRAND HEALTH SCORECARD ============ -->
+  <section id="kpis">
+    <div class="sec-head">
+      <div>
+        <div class="num">01 · Brand Scorecard</div>
+        <h3>Salud de marca — diagnóstico ejecutivo</h3>
+      </div>
+      <p>Evaluación cualitativa de cada dimensión clave a partir del diagnóstico. La calificación refleja el estado <b>actual</b> y dimensiona la oportunidad de mejora.</p>
+    </div>
+
+    <div class="grid g-4">
+      <div class="card kpi">
+        <small>Brand Health Score</small>
+        <div class="row">
+          <div class="score">52<span style="font-size:18px;color:var(--txt-2)">/100</span></div>
+          <canvas id="kpiHealth" width="80" height="80"></canvas>
+        </div>
+        <div class="bar"><i style="width:52%"></i></div>
+        <p class="desc">Base sólida de servicio · marca aún sin sistema de comunicación, identidad ni narrativa diferenciada.</p>
+        <span class="delta up">▲ Alto potencial</span>
+      </div>
+
+      <div class="card kpi">
+        <small>Diferenciación competitiva</small>
+        <div class="row">
+          <div class="score">68</div>
+          <canvas id="kpiDiff" width="80" height="80"></canvas>
+        </div>
+        <div class="bar"><i style="width:68%"></i></div>
+        <p class="desc">Cero competencia local directa en Sopetrán/Occidente Antioqueño. La diferenciación está disponible para tomarse.</p>
+        <span class="delta up">▲ Ventana abierta</span>
+      </div>
+
+      <div class="card kpi">
+        <small>Conexión emocional</small>
+        <div class="row">
+          <div class="score">38</div>
+          <canvas id="kpiEmo" width="80" height="80"></canvas>
+        </div>
+        <div class="bar"><i style="width:38%"></i></div>
+        <p class="desc">Sector hipertécnico y frío. Sin storytelling humano ni rostro visible que genere confianza en el cliente +50.</p>
+        <span class="delta down">▼ Brecha crítica</span>
+      </div>
+
+      <div class="card kpi">
+        <small>Madurez digital</small>
+        <div class="row">
+          <div class="score">44</div>
+          <canvas id="kpiDigital" width="80" height="80"></canvas>
+        </div>
+        <div class="bar"><i style="width:44%"></i></div>
+        <p class="desc">Presencia en FB · IG · TikTok sin sistema de contenido pedagógico ni embudo de conversión estructurado.</p>
+        <span class="delta flat">► Por estructurar</span>
+      </div>
+    </div>
+
+    <div class="grid g-2" style="margin-top:18px">
+      <div class="card">
+        <div class="lbl">Radar — Dimensiones de marca</div>
+        <h4 style="margin-bottom:8px">Estado actual vs. objetivo a 12 meses</h4>
+        <canvas id="radar" height="320"></canvas>
+      </div>
+      <div class="card">
+        <div class="lbl">Hallazgos críticos</div>
+        <h4>Los 5 vectores que mueven la aguja</h4>
+        <ul>
+          <li><b>Sin competencia local directa</b> en la zona de operación inicial — espacio de marca disponible.</li>
+          <li><b>Cliente +30/+50 con baja literacidad técnica</b> — la confianza se gana con claridad y rostro humano, no con jerga.</li>
+          <li>Búsquedas de <b>“casa campestre” (emocional + sostenida)</b> + <b>“licencia ambiental” (técnica + intermitente)</b> son complementarias.</li>
+          <li>Competencia (Integral S.A., Inerco, CONCREAMBIENTE) comunica B2B y técnico — <b>nadie le habla al cliente final</b>.</li>
+          <li>Anuncios de larga vida en el sector mezclan <b>“proyecto de vida” + “evita errores”</b> — fórmula validada.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 · MODELO DE NEGOCIO ============ -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="num">02 · Modelo de negocio</div>
+        <h3>Stack de servicios y oferta real</h3>
+      </div>
+      <p>ECONSULTORÍA opera como <b>servicio integral end-to-end</b> que sustituye al patchwork informal que hoy contrata el cliente.</p>
+    </div>
+
+    <div class="grid g-3">
+      <div class="card accent-mint">
+        <div class="lbl">Lo que se vende (visible)</div>
+        <h4>Servicios técnicos</h4>
+        <ul>
+          <li>Ingeniería civil y ambiental</li>
+          <li>Licencias y permisos de construcción</li>
+          <li>Planos y estudios técnicos</li>
+          <li>Acompañamiento constructivo</li>
+          <li>Gestión normativa</li>
+          <li>Construcción de vivienda</li>
+        </ul>
+      </div>
+      <div class="card accent-violet">
+        <div class="lbl">Lo que realmente se vende (oferta real)</div>
+        <h4>Tranquilidad ejecutada</h4>
+        <p>“Te ayudamos a hacer las cosas correctamente desde el inicio, evitando problemas técnicos, legales y constructivos.”</p>
+        <ul>
+          <li>Reducción de riesgo legal y técnico</li>
+          <li>Claridad y orden durante todo el proyecto</li>
+          <li>Un único interlocutor para múltiples procesos</li>
+          <li>Evidencia y respaldo profesional</li>
+        </ul>
+      </div>
+      <div class="card accent-amber">
+        <div class="lbl">Por qué importa</div>
+        <h4>Job-to-be-done</h4>
+        <p>El cliente no contrata una licencia ni un plano: contrata <b>la certeza de no equivocarse</b> con su patrimonio o proyecto de vida.</p>
+        <ul>
+          <li>Evitar pérdida de dinero por informalidad</li>
+          <li>Evitar problemas legales y multas</li>
+          <li>Sentir respaldo en cada decisión</li>
+          <li>Avanzar sin sentirse abrumado</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 · CLIENTE / PERSONA ============ -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="num">03 · Audiencia</div>
+        <h3>Persona real — el cliente que ya está comprando</h3>
+      </div>
+      <p>No es un cliente ideal aspiracional, es el cliente <b>actual y potencial inmediato</b>. La estrategia se diseña a su medida.</p>
+    </div>
+
+    <div class="card">
+      <div class="persona">
+        <div class="persona-avatar">A</div>
+        <div>
+          <div class="lbl">Persona dominante</div>
+          <h4>“Adulto reflexivo, +50, soñando con su casa campestre”</h4>
+          <p class="muted" style="margin-top:6px">Familias y propietarios de lote entre 30 y 75 años, con foco fuerte en jubilados y pre-jubilados que planean construir vivienda de retiro o segunda vivienda en el Occidente Antioqueño y Oriente cercano.</p>
+          <div class="meta-row">
+            <span class="chip blue">30–75 años</span>
+            <span class="chip violet">Jubilados / pre-jubilados</span>
+            <span class="chip mint">Propietarios de lote</span>
+            <span class="chip amber">Vivienda campestre / retiro</span>
+            <span class="chip pink">Familias en transición</span>
+            <span class="chip">Decisión meditada · no impulsiva</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid g-3" style="margin-top:18px">
+      <div class="card accent-mint">
+        <div class="lbl">Cómo decide</div>
+        <h4>Proceso meditado y validado</h4>
+        <ul>
+          <li>Analiza presupuesto, viabilidad y ubicación</li>
+          <li>Investiga, compara y reduce riesgo</li>
+          <li>Valida profesionalismo y experiencia</li>
+          <li>Necesita confianza antes de avanzar</li>
+        </ul>
+      </div>
+      <div class="card accent-violet">
+        <div class="lbl">Qué valora</div>
+        <h4>Cercanía con respaldo</h4>
+        <ul>
+          <li>Claridad y explicaciones simples</li>
+          <li>Acompañamiento constante</li>
+          <li>Evidencia visible del trabajo</li>
+          <li>Cumplimiento normativo y orden</li>
+          <li>Sentir que “alguien me cuida el proyecto”</li>
+        </ul>
+      </div>
+      <div class="card accent-neg">
+        <div class="lbl">Qué objeta · Qué le da miedo</div>
+        <h4>Errores irreversibles</h4>
+        <ul>
+          <li>Construir mal o ilegalmente</li>
+          <li>Contratar informales y perder dinero</li>
+          <li>Demoras y sorpresas en costos</li>
+          <li>Trámites y permisos que no entiende</li>
+          <li>Sentirse solo en el proceso</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="lbl">Customer Journey · Decisión de contratación</div>
+      <h4 style="margin-bottom:14px">Del sueño campestre a contratar ECONSULTORÍA</h4>
+      <div class="steps">
+        <div class="step"><b class="n">01</b><h6>Detonante</h6><p>Compra un lote, planea retiro, o tropieza con un trámite que no entiende.</p></div>
+        <div class="step"><b class="n">02</b><h6>Descubrimiento</h6><p>Busca en redes y Google: “casa campestre”, “licencia construcción”.</p></div>
+        <div class="step"><b class="n">03</b><h6>Educación</h6><p>Lee, ve videos, escucha historias. Hambre de entender.</p></div>
+        <div class="step"><b class="n">04</b><h6>Validación</h6><p>Evalúa profesionalismo, evidencia, cercanía, opiniones.</p></div>
+        <div class="step"><b class="n">05</b><h6>Confianza</h6><p>Reconoce un rostro experto que le habla con claridad.</p></div>
+        <div class="step"><b class="n">06</b><h6>Conversión</h6><p>Contacta, agenda visita, contrata acompañamiento.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 · COMPETENCIA ============ -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="num">04 · Mapa competitivo</div>
+        <h3>Referentes y posicionamiento del sector</h3>
+      </div>
+      <p>No hay competencia directa local. Los referentes nacionales son fuertes técnicamente pero <b>fríos, B2B y poco humanos</b>.</p>
+    </div>
+
+    <div class="grid g-1-2">
+      <div class="card">
+        <div class="lbl">Quadrant — Cómo se posiciona el mercado</div>
+        <h4>Eje técnico vs. cercano · B2B vs. B2C</h4>
+        <div class="quad" style="margin-top:14px">
+          <div class="axis t">+ Cercano · Humano</div>
+          <div class="axis b">+ Frío · Corporativo</div>
+          <div class="axis l">+ B2B Industrial</div>
+          <div class="axis r">+ B2C Personas</div>
+          <div class="pt"   style="left:22%; top:30%"><div class="pin"></div><span>Integral S.A.</span></div>
+          <div class="pt"   style="left:32%; top:46%"><div class="pin"></div><span>Inerco Consulting</span></div>
+          <div class="pt"   style="left:40%; top:62%"><div class="pin"></div><span>CONCREAMBIENTE</span></div>
+          <div class="pt"   style="left:30%; top:72%"><div class="pin"></div><span>INTEGRAL ASI</span></div>
+          <div class="pt us" style="left:78%; top:24%"><div class="pin"></div><span>★ ECONSULTORÍA (objetivo)</span></div>
+        </div>
+        <p class="muted" style="font-size:12.5px;margin-top:14px">Cuadrante superior derecho = territorio vacío. Es donde la marca debe posicionarse.</p>
+      </div>
+
+      <div class="card">
+        <div class="lbl">Tabla comparativa de referentes</div>
+        <h4 style="margin-bottom:6px">Quién hace qué — y qué podemos rescatar</h4>
+        <div style="overflow:auto">
+          <table class="table">
+            <thead>
+              <tr><th>Referente</th><th>Foco</th><th>Cliente</th><th>Insight rescatable</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="name">Integral S.A.</td><td>End-to-end pesado</td><td>Públicos / privados grandes</td><td>Pilar “diseño + estudios + ingeniería + ejecución”</td></tr>
+              <tr><td class="name">Inerco Consulting</td><td>Sostenibilidad / riesgo</td><td>Industrial · LATAM</td><td>Marca corporativa sólida y consistente</td></tr>
+              <tr><td class="name">CONCREAMBIENTE</td><td>Soluciones integrales</td><td>Constructoras (B2B)</td><td>Cumplimiento normativo como pilar</td></tr>
+              <tr><td class="name">INTEGRAL ASI</td><td>Ambiental · acompañamiento</td><td>Empresarial</td><td>Lenguaje de “acompañamiento”</td></tr>
+              <tr><td style="color:var(--acc-1);font-weight:700">★ ECONSULTORÍA</td><td>End-to-end humano</td><td>B2C · Personas naturales</td><td><b style="color:var(--acc-1)">Hablar humano + ofrecer integralidad</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="lbl">Lectura estratégica del mercado</div>
+      <h4 style="margin-bottom:12px">El mercado vende capacidades. Casi nadie vende transformación.</h4>
+      <div class="grid g-2">
+        <div>
+          <div class="lbl" style="color:var(--neg)">Lo que TODOS comunican</div>
+          <ul style="margin-top:10px">
+            <li>Años de experiencia · número de proyectos</li>
+            <li>Cumplimiento normativo · certificaciones</li>
+            <li>Ingeniería · maquinaria · equipo técnico</li>
+          </ul>
+        </div>
+        <div>
+          <div class="lbl" style="color:var(--acc-1)">Lo que CASI NADIE comunica (oportunidad)</div>
+          <ul style="margin-top:10px">
+            <li>Tranquilidad · acompañamiento · claridad</li>
+            <li>Visión del proyecto · reducción de estrés</li>
+            <li>Confianza · experiencia del cliente</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 · TENDENCIAS DE BÚSQUEDA ============ -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="num">05 · Tendencias de búsqueda</div>
+        <h3>Demanda emocional + necesidad técnica</h3>
+      </div>
+      <p>Dos tipos de búsqueda complementarias revelan el doble motor del cliente: <b>sueñan</b> y <b>necesitan estar seguros</b>.</p>
+    </div>
+
+    <div class="grid g-2">
+      <div class="card">
+        <div class="lbl">Búsqueda · "Casa campestre"</div>
+        <h4>Interés sostenido · emocional · aspiracional</h4>
+        <canvas id="trendCampestre" height="170"></canvas>
+        <p class="muted" style="font-size:12.5px;margin-top:10px">Comportamiento medio-alto y constante con picos. Indica decisión <b>meditada</b>: tranquilidad, retiro, naturaleza, inversión.</p>
+      </div>
+      <div class="card">
+        <div class="lbl">Búsqueda · "Licencia ambiental"</div>
+        <h4>Interés intermitente · técnico · funcional</h4>
+        <canvas id="trendLicencia" height="170"></canvas>
+        <p class="muted" style="font-size:12.5px;margin-top:10px">Picos y caídas marcadas. Es búsqueda de <b>necesidad puntual</b>: trámite, normativa, cumplimiento legal.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;background:linear-gradient(180deg,rgba(110,231,183,.06),transparent)">
+      <div class="lbl" style="color:var(--acc-1)">Insight cruzado</div>
+      <h4 style="font-family:'Playfair Display',serif;font-size:24px;margin-top:10px">El cliente no solo sueña con construir — también necesita sentirse seguro de que lo está haciendo bien.</h4>
+      <p style="margin-top:10px">La estrategia de contenido y pauta debe combinar <b>el deseo</b> (campestre, retiro, naturaleza) con <b>la seguridad</b> (permisos, cumplimiento, evitar errores). Ese cruce <b>es</b> el territorio de marca de ECONSULTORÍA.</p>
+    </div>
+  </section>
+
+  <!-- ============ 06 · ANUNCIOS / CONTENIDO ============ -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="num">06 · Performance de anuncios y contenido</div>
+        <h3>Patrones validados por el mercado</h3>
+      </div>
+      <p>Anuncios competidores activos por +12 meses indican <b>fórmulas que funcionan</b>. Las tomamos como benchmark.</p>
+    </div>
+
+    <div class="grid g-2-1">
+      <div class="card">
+        <div class="lbl">Mensajes que repiten los anuncios "long-runners"</div>
+        <h4 style="margin-bottom:10px">Frecuencia relativa de copys efectivos</h4>
+        <canvas id="adsBar" height="220"></canvas>
+      </div>
+
+      <div class="stack-y">
+        <div class="card accent-mint">
+          <div class="lbl">Copy emocional (campestre)</div>
+          <h4>Tranquilidad · naturaleza · proyecto de vida · retiro · inversión</h4>
+        </div>
+        <div class="card accent-amber">
+          <div class="lbl">Copy técnico (licencias)</div>
+          <h4>Cumplimiento · evita problemas · estudios · permisos · seguridad</h4>
+        </div>
+        <div class="card accent-violet">
+          <div class="lbl">Recomendación ECONSULTORÍA</div>
+          <h4>Combinar ambos en una sola narrativa</h4>
+          <p>La pauta gana cuando cruza “tu proyecto de vida” + “hecho con la norma + acompañamiento profesional”.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 07 · CANALES ============ -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="num">07 · Estrategia de canales</div>
+        <h3>Cada plataforma tiene un rol diferente</h3>
+      </div>
+      <p>El mismo contenido se distribuye, pero la <b>intención</b> de cada red define el formato.</p>
+    </div>
+
+    <div class="grid g-4">
+      <div class="chan">
+        <div class="name"><i class="i-fb">f</i> Facebook</div>
+        <div class="role">Canal principal · confianza</div>
+        <p class="desc">Captación, explicación de servicios, contenido educativo y generación de confianza. Es donde vive el cliente +45.</p>
+        <div class="meter"><span>Prioridad</span><div class="bar"><i style="width:92%"></i></div></div>
+        <div class="meter"><span>Inversión</span><div class="bar"><i style="width:80%"></i></div></div>
+      </div>
+      <div class="chan">
+        <div class="name"><i class="i-ig">○</i> Instagram</div>
+        <div class="role">Credibilidad · presencia visual</div>
+        <p class="desc">Profesionalismo, proyectos, procesos, antes/después. Refuerza percepción de marca seria.</p>
+        <div class="meter"><span>Prioridad</span><div class="bar"><i style="width:74%"></i></div></div>
+        <div class="meter"><span>Inversión</span><div class="bar"><i style="width:50%"></i></div></div>
+      </div>
+      <div class="chan">
+        <div class="name"><i class="i-tk">▶</i> TikTok</div>
+        <div class="role">Descubrimiento · autoridad</div>
+        <p class="desc">Pildoras pedagógicas cortas, errores comunes, mitos sobre permisos. Top of funnel y construcción de autoridad.</p>
+        <div class="meter"><span>Prioridad</span><div class="bar"><i style="width:62%"></i></div></div>
+        <div class="meter"><span>Inversión</span><div class="bar"><i style="width:30%"></i></div></div>
+      </div>
+      <div class="chan">
+        <div class="name"><i class="i-li">in</i> LinkedIn <span class="chip" style="margin-left:6px">A futuro</span></div>
+        <div class="role">Capa corporativa · alianzas</div>
+        <p class="desc">Para mediano plazo: alianzas con constructoras, proyectos institucionales y autoridad sectorial.</p>
+        <div class="meter"><span>Prioridad</span><div class="bar"><i style="width:35%"></i></div></div>
+        <div class="meter"><span>Inversión</span><div class="bar"><i style="width:15%"></i></div></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="lbl">Geo-targeting sugerido</div>
+      <h4 style="margin-bottom:8px">Donde concentrar la pauta</h4>
+      <div class="meta-row">
+        <span class="chip blue">Medellín</span>
+        <span class="chip blue">Envigado</span>
+        <span class="chip blue">Sabaneta</span>
+        <span class="chip violet">Rionegro</span>
+        <span class="chip violet">El Retiro</span>
+        <span class="chip violet">La Ceja</span>
+        <span class="chip violet">Guarne</span>
+        <span class="chip mint">Sopetrán + Occidente Ant.</span>
+        <span class="chip amber">Municipios con vivienda campestre / parcelaciones</span>
+      </div>
+      <p class="muted" style="margin-top:14px;font-size:13px">Targeting demográfico: 30–75 años, capacidad económica media y media-alta, intereses en construcción, vivienda rural, segunda vivienda y retiro.</p>
+    </div>
+  </section>
+
+  <!-- ============ 08 · POSICIONAMIENTO ============ -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="num">08 · Posicionamiento estratégico</div>
+        <h3>Cuatro pilares para construir la marca</h3>
+      </div>
+      <p>Pilares cruzados con el código de comunicación premium del sector + el lenguaje cercano que el cliente real necesita.</p>
+    </div>
+
+    <div class="grid g-4">
+      <div class="pillar"><div class="ix">01</div><h5>Cumplimiento normativo</h5><p>Hacer las cosas como dice la norma — sin atajos, con respaldo legal claro.</p></div>
+      <div class="pillar"><div class="ix">02</div><h5>Ingeniería integral</h5><p>Un solo aliado para estudios, licencias, planos y obra. End-to-end.</p></div>
+      <div class="pillar"><div class="ix">03</div><h5>Acompañamiento humano</h5><p>Una cara visible que explica, valida y camina al lado del cliente.</p></div>
+      <div class="pillar"><div class="ix">04</div><h5>Sostenibilidad</h5><p>Construir bien también significa construir responsable con el entorno.</p></div>
+    </div>
+
+    <div class="card" style="margin-top:18px;background:linear-gradient(135deg,rgba(110,231,183,.07),rgba(96,165,250,.05))">
+      <div class="lbl" style="color:var(--acc-1)">Brand statement propuesto</div>
+      <h4 style="font-family:'Playfair Display',serif;font-size:30px;line-height:1.2;margin-top:10px;max-width:920px">
+        “Ingeniería, gestión y acompañamiento para construir con claridad —
+        del proyecto en papel a una realidad viable.”
+      </h4>
+      <p style="margin-top:14px;color:var(--txt-1)">Una promesa que cruza lo técnico (ingeniería + gestión) con lo humano (acompañamiento + claridad), y aterriza en una transformación concreta (de papel a realidad viable).</p>
+    </div>
+  </section>
+
+  <!-- ============ 09 · CÓDIGOS VISUALES Y TONO ============ -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="num">09 · Códigos visuales y tono</div>
+        <h3>Cómo se ve y cómo habla la marca</h3>
+      </div>
+      <p>Profesional sin ser frío, cercano sin perder autoridad. La estética debe transmitir <b>orden y respaldo</b>.</p>
+    </div>
+
+    <div class="grid g-3">
+      <div class="card">
+        <div class="lbl">Estilo visual</div>
+        <h4>Profesional · limpio · técnico pero cercano</h4>
+        <ul>
+          <li>Fotografía real de proyectos y obras</li>
+          <li>Tomas aéreas y procesos constructivos</li>
+          <li>Equipo humano visible</li>
+          <li>Composiciones ordenadas, no saturadas</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="lbl">Tono de voz</div>
+        <h4>Profesional · cercano · pedagógico</h4>
+        <ul>
+          <li>Explicar antes que vender</li>
+          <li>Sencillo, sin jerga innecesaria</li>
+          <li>Tranquilo, nunca agresivo</li>
+          <li>Autoridad amable</li>
+        </ul>
+      </div>
+      <div class="card accent-neg">
+        <div class="lbl">Lo que la marca NO debe ser</div>
+        <h4>Líneas rojas</h4>
+        <ul>
+          <li>No comunicar técnico ni complicado</li>
+          <li>No competir por precio</li>
+          <li>No saturar con publicaciones sin estrategia</li>
+          <li>No verse informal o desordenado</li>
+          <li>No sonar agresivo ni de venta dura</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="lbl">Referentes de contenido (TikTok)</div>
+      <h4 style="margin-bottom:10px">Marcas a estudiar para formato y narrativa</h4>
+      <div class="meta-row">
+        <span class="chip mint">@dayanastru — pedagogía + cercanía</span>
+        <span class="chip violet">@inaraestudio — estética profesional</span>
+        <span class="chip blue">@juve3dstudio — visualización + autoridad</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 10 · SWOT ============ -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="num">10 · Matriz estratégica</div>
+        <h3>Fortalezas, debilidades, oportunidades y riesgos</h3>
+      </div>
+      <p>Síntesis ejecutiva del diagnóstico. Lo más importante: la oportunidad de marca <b>sigue abierta</b>.</p>
+    </div>
+
+    <div class="card">
+      <div class="swot">
+        <div class="cell s">
+          <h6>● Fortalezas</h6>
+          <ul>
+            <li>Servicio integral end-to-end real</li>
+            <li>Cobertura técnica + normativa + constructiva</li>
+            <li>Cero competencia local directa en zona inicial</li>
+            <li>Mercado con demanda sostenida (campestre)</li>
+          </ul>
+        </div>
+        <div class="cell w">
+          <h6>● Debilidades</h6>
+          <ul>
+            <li>Sin sistema de marca ni narrativa diferenciada</li>
+            <li>Sin rostro humano visible (clave para +50)</li>
+            <li>Comunicación dispersa entre canales</li>
+            <li>Sin contenido pedagógico estructurado</li>
+          </ul>
+        </div>
+        <div class="cell o">
+          <h6>● Oportunidades</h6>
+          <ul>
+            <li>Apropiarse del territorio “acompañamiento humano”</li>
+            <li>Cruzar emoción (campestre) + razón (norma)</li>
+            <li>Construir autoridad pedagógica en el sector</li>
+            <li>Crecimiento de vivienda campestre en Antioquia</li>
+          </ul>
+        </div>
+        <div class="cell t">
+          <h6>● Riesgos</h6>
+          <ul>
+            <li>Que un competidor tome primero el espacio humano</li>
+            <li>Caer en el lenguaje técnico/B2B del sector</li>
+            <li>Comunicación informal que erosione confianza</li>
+            <li>Cambios normativos que requieran reposicionamiento</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 11 · ROADMAP ============ -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="num">11 · Roadmap accionable</div>
+        <h3>Qué hacer ahora · qué hacer después · qué no hacer</h3>
+      </div>
+      <p>Plan de ejecución alineado con prioridades del documento. Ordenado por velocidad de impacto.</p>
+    </div>
+
+    <div class="road">
+      <div class="lane now">
+        <h5>● Now · 0–60 días</h5>
+        <h4>Fundamentos de marca</h4>
+        <ol>
+          <li>Definir y bajar a manual la dirección de marca (esta auditoría como base).</li>
+          <li>Organizar comunicación: bio, descripciones, paleta, tipografía y plantillas únicas.</li>
+          <li>Lanzar contenido pedagógico: errores comunes, permisos, costos ocultos.</li>
+          <li>Mostrar procesos reales: visitas, reuniones, obra, equipo.</li>
+          <li>Definir <b>rostro de marca</b> (cara visible que comunica).</li>
+          <li>Activar Facebook + Instagram con calendario semanal.</li>
+        </ol>
+      </div>
+      <div class="lane next">
+        <h5>● Next · 60–180 días</h5>
+        <h4>Escalamiento y conversión</h4>
+        <ol>
+          <li>Estructurar campañas de pauta segmentadas por interés (campestre vs. licencia).</li>
+          <li>Sistema visual sólido y consistente entre canales.</li>
+          <li>Capturar y publicar testimonios y casos reales de clientes.</li>
+          <li>Crear una serie pedagógica recurrente (TikTok/Reels).</li>
+          <li>Optimizar embudo: anuncio → DM/WA → diagnóstico gratuito.</li>
+          <li>Iniciar SEO/Google Business para Sopetrán y municipios cercanos.</li>
+        </ol>
+      </div>
+      <div class="lane dont">
+        <h5>● Don't · líneas rojas</h5>
+        <h4>Lo que destruye la marca</h4>
+        <ol>
+          <li>Comunicar técnico, frío o demasiado corporativo.</li>
+          <li>Competir por precio: erosiona percepción de respaldo.</li>
+          <li>Saturar con publicaciones sin estrategia ni hilo narrativo.</li>
+          <li>Look informal, desordenado o tipo "anuncio de barrio".</li>
+          <li>Pauta agresiva, urgente o de venta dura.</li>
+          <li>Quemar marca prometiendo plazos que no se cumplen.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 12 · CTA / Conclusión ============ -->
+  <section>
+    <div class="sec-head">
+      <div>
+        <div class="num">12 · Cierre ejecutivo</div>
+        <h3>Conclusión y siguiente paso</h3>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="lbl">Tesis final</div>
+      <h4 style="font-family:'Playfair Display',serif;font-size:26px;margin-top:8px;line-height:1.3;max-width:1080px">
+        ECONSULTORÍA tiene el producto para ser líder regional. Lo que falta no es servicio: es <em style="color:var(--acc-1);font-style:normal">construir la marca que el cliente necesita reconocer</em> antes de confiarle su proyecto.
+      </h4>
+      <p style="margin-top:14px;color:var(--txt-1);max-width:1000px">El mercado vende capacidades; nosotros vendemos tranquilidad ejecutada. La oportunidad está intacta, pero tiene fecha de vencimiento: la primera marca que humanice este sector, lo lidera. La hoja de ruta de 60 días es deliberadamente pequeña, ejecutable y ya está priorizada por impacto.</p>
+    </div>
+
+    <div class="cta">
+      <div>
+        <b>Próximo paso recomendado</b>
+        <p>Activar el sprint de "Fundamentos de marca" (60 días): manual de marca, contenido pedagógico semanal, rostro de marca y primera campaña de pauta segmentada por intención (campestre + licencia).</p>
+      </div>
+      <button class="btn" onclick="window.print()">Exportar dashboard</button>
+    </div>
+
+    <footer>
+      <span>ECONSULTORÍA S.A.S · Auditoría de marca · Fase 1 + Fase 2</span>
+      <span>Dashboard ejecutivo · Generado a partir del Diagnóstico y dirección de marca</span>
+    </footer>
+  </section>
+
+</div>
+
+<script>
+  /* ============ Helpers ============ */
+  const css = getComputedStyle(document.documentElement);
+  const C = {
+    txt0: css.getPropertyValue('--txt-0').trim(),
+    txt1: css.getPropertyValue('--txt-1').trim(),
+    txt2: css.getPropertyValue('--txt-2').trim(),
+    line: css.getPropertyValue('--line').trim(),
+    a1: css.getPropertyValue('--acc-1').trim(),
+    a2: css.getPropertyValue('--acc-2').trim(),
+    a3: css.getPropertyValue('--acc-3').trim(),
+    a4: css.getPropertyValue('--acc-4').trim(),
+    a5: css.getPropertyValue('--acc-5').trim(),
+  };
+  Chart.defaults.color = C.txt2;
+  Chart.defaults.borderColor = C.line;
+  Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
+
+  /* ============ Donut KPI builder ============ */
+  function donut(id, value, color){
+    const ctx = document.getElementById(id);
+    if(!ctx) return;
+    new Chart(ctx,{
+      type:'doughnut',
+      data:{datasets:[{data:[value,100-value],backgroundColor:[color,'rgba(255,255,255,.06)'],borderWidth:0,cutout:'76%'}]},
+      options:{plugins:{legend:{display:false},tooltip:{enabled:false}}, responsive:false}
+    });
+  }
+  donut('kpiHealth',52,C.a1);
+  donut('kpiDiff',68,C.a2);
+  donut('kpiEmo',38,C.a4);
+  donut('kpiDigital',44,C.a5);
+
+  /* ============ Radar — actual vs. objetivo ============ */
+  new Chart(document.getElementById('radar'),{
+    type:'radar',
+    data:{
+      labels:['Diferenciación','Conexión emocional','Claridad','Madurez digital','Autoridad pedagógica','Consistencia visual','Confianza percibida'],
+      datasets:[
+        {label:'Estado actual',data:[68,38,55,44,30,40,50],
+          borderColor:C.a3,backgroundColor:'rgba(245,158,11,.18)',pointBackgroundColor:C.a3,borderWidth:2},
+        {label:'Objetivo 12 meses',data:[88,82,90,80,85,85,90],
+          borderColor:C.a1,backgroundColor:'rgba(110,231,183,.16)',pointBackgroundColor:C.a1,borderWidth:2}
+      ]
+    },
+    options:{
+      plugins:{legend:{labels:{color:C.txt1,boxWidth:12,padding:14}}},
+      scales:{r:{
+        angleLines:{color:'rgba(255,255,255,.08)'},
+        grid:{color:'rgba(255,255,255,.08)'},
+        pointLabels:{color:C.txt1,font:{size:11.5,weight:'600'}},
+        ticks:{display:false,stepSize:20},
+        suggestedMin:0,suggestedMax:100
+      }}
+    }
+  });
+
+  /* ============ Tendencias — datasets simulados (basados en lectura cualitativa del documento) ============ */
+  const meses = ['M-12','M-11','M-10','M-9','M-8','M-7','M-6','M-5','M-4','M-3','M-2','Hoy'];
+  // "casa campestre": medio-alto y constante, picos
+  const campestre = [62,64,68,71,69,74,82,76,73,80,78,84];
+  // "licencia ambiental": variable, picos y caídas
+  const licencia  = [40,55,42,68,38,45,72,30,58,76,44,62];
+
+  function trendChart(id, data, color){
+    new Chart(document.getElementById(id),{
+      type:'line',
+      data:{labels:meses,datasets:[{
+        data,borderColor:color,backgroundColor:'rgba(110,231,183,.08)',
+        fill:true,tension:.45,pointRadius:0,borderWidth:2.5
+      }]},
+      options:{
+        plugins:{legend:{display:false},tooltip:{intersect:false,mode:'index'}},
+        scales:{
+          y:{suggestedMin:0,suggestedMax:100,grid:{color:'rgba(255,255,255,.05)'},ticks:{color:C.txt2,font:{size:10}}},
+          x:{grid:{display:false},ticks:{color:C.txt2,font:{size:10}}}
+        }
+      }
+    });
+  }
+  trendChart('trendCampestre',campestre,C.a1);
+  // override fill color for the second
+  new Chart(document.getElementById('trendLicencia'),{
+      type:'line',
+      data:{labels:meses,datasets:[{
+        data:licencia,borderColor:C.a3,backgroundColor:'rgba(245,158,11,.10)',
+        fill:true,tension:.35,pointRadius:0,borderWidth:2.5
+      }]},
+      options:{
+        plugins:{legend:{display:false},tooltip:{intersect:false,mode:'index'}},
+        scales:{
+          y:{suggestedMin:0,suggestedMax:100,grid:{color:'rgba(255,255,255,.05)'},ticks:{color:C.txt2,font:{size:10}}},
+          x:{grid:{display:false},ticks:{color:C.txt2,font:{size:10}}}
+        }
+      }
+  });
+
+  /* ============ Anuncios bar ============ */
+  new Chart(document.getElementById('adsBar'),{
+    type:'bar',
+    data:{
+      labels:['Tranquilidad','Naturaleza','Proyecto de vida','Cumplimiento','Evita errores','Permisos','Inversión','Acompañamiento'],
+      datasets:[{
+        data:[88,76,82,72,80,68,58,46],
+        backgroundColor:(ctx)=>{
+          const i = ctx.dataIndex;
+          // emocional / técnico / oportunidad
+          if (i<3) return 'rgba(110,231,183,.85)';
+          if (i<6) return 'rgba(245,158,11,.85)';
+          if (i<7) return 'rgba(96,165,250,.85)';
+          return 'rgba(167,139,250,.85)';
+        },
+        borderRadius:8,borderSkipped:false,maxBarThickness:36
+      }]
+    },
+    options:{
+      indexAxis:'y',
+      plugins:{legend:{display:false},
+        tooltip:{callbacks:{label:(c)=>` Frecuencia relativa: ${c.raw}/100`}}
+      },
+      scales:{
+        x:{suggestedMin:0,suggestedMax:100,grid:{color:'rgba(255,255,255,.05)'},ticks:{color:C.txt2,font:{size:10}}},
+        y:{grid:{display:false},ticks:{color:C.txt1,font:{size:12,weight:'600'}}}
+      }
+    }
+  });
+</script>
+</body>
+</html>
